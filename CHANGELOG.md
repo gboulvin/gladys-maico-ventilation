@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - Maico WS ventilation unit over local Modbus TCP: ventilation level, operating mode, boost, summer mode, target temperature, temperatures, humidity, airflows, filter days and fault.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices, the weather example and their manifest entries, tests and documentation of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-maico-ventilation/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-maico-ventilation/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-maico-ventilation/releases/tag/v1.1.0
