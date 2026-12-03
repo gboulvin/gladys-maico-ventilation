@@ -12,6 +12,17 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Maico (ventilation) integration, created from the Gladys JavaScript template.
+- Maico WS ventilation unit over local Modbus TCP: ventilation level, operating mode, boost, summer mode, target temperature, temperatures, humidity, airflows, filter days and fault.
+- Scene triggers (ventilation level changed, fault detected, filter change due), scene actions (set the level, boost, refresh) and a dashboard widget.
+- Descriptions, texts and documentation in English, French, German and Spanish.
+
+### Changed
+
+- The integration only declares the `local` transport.
+- SDK `@gladysassistant/integration-sdk` checked: 0.16.1 is already the latest version.
+
+### Removed
+
+- The demonstration devices, the weather example and their manifest entries, tests and documentation of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-maico-ventilation/commits/main
