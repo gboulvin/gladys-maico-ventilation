@@ -3,176 +3,541 @@
   "type": "device",
   "name": "Maico (ventilation)",
   "description": {
-    "en": "VMC Maico WS",
-    "fr": "Intégration Maico (ventilation) pour Gladys Assistant.",
-    "de": "Maico (ventilation)-Integration für Gladys Assistant.",
-    "es": "Integración de Maico (ventilation) para Gladys Assistant."
+    "en": "Control and monitor a Maico WS ventilation unit locally",
+    "fr": "Pilotez et suivez votre VMC Maico WS en local",
+    "de": "Maico-WS-Lüftung lokal steuern und überwachen",
+    "es": "Controle y supervise su ventilación Maico WS en local"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-maico-ventilation:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-maico-ventilation/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Enable Modbus TCP on the unit (firmware 1.1.1 or later) and enter its IP address. The unit accepts a single Modbus connection at a time.",
+        "fr": "Activez le Modbus TCP sur l'unité (firmware 1.1.1 ou plus) et saisissez son adresse IP. L'unité n'accepte qu'une connexion Modbus à la fois.",
+        "de": "Aktivieren Sie Modbus TCP am Gerät (Firmware 1.1.1 oder neuer) und geben Sie die IP-Adresse ein. Das Gerät akzeptiert nur eine Modbus-Verbindung gleichzeitig.",
+        "es": "Active Modbus TCP en la unidad (firmware 1.1.1 o posterior) e introduzca su dirección IP. La unidad admite una sola conexión Modbus a la vez."
+      }
     },
     {
-      "key": "latitude",
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "IP address",
+        "fr": "Adresse IP",
+        "de": "IP-Adresse",
+        "es": "Dirección IP"
+      },
+      "description": {
+        "en": "Address of the ventilation unit on your network.",
+        "fr": "Adresse de la VMC sur votre réseau.",
+        "de": "Adresse der Lüftung in Ihrem Netzwerk.",
+        "es": "Dirección de la ventilación en su red."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
+    },
+    {
+      "key": "port",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Modbus port",
+        "fr": "Port Modbus",
+        "de": "Modbus-Port",
+        "es": "Puerto Modbus"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Modbus TCP port, 502 by default.",
+        "fr": "Port Modbus TCP, 502 par défaut.",
+        "de": "Modbus-TCP-Port, standardmäßig 502.",
+        "es": "Puerto Modbus TCP, 502 por defecto."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 502,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "unit_id",
+      "type": "number",
+      "label": {
+        "en": "Modbus address",
+        "fr": "Adresse Modbus",
+        "de": "Modbus-Adresse",
+        "es": "Dirección Modbus"
+      },
+      "description": {
+        "en": "Modbus unit address, 10 by default on Maico units.",
+        "fr": "Adresse Modbus de l'unité, 10 par défaut chez Maico.",
+        "de": "Modbus-Geräteadresse, bei Maico standardmäßig 10.",
+        "es": "Dirección Modbus de la unidad, 10 por defecto en Maico."
+      },
+      "required": false,
+      "default": 10,
+      "min": 1,
+      "max": 247
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the unit is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'unité, en secondes (une minute minimum).",
+        "de": "Wie oft das Gerät gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la unidad, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "ventilation_level_changed",
+      "label": {
+        "en": "Ventilation level changed",
+        "fr": "Niveau de ventilation modifié",
+        "de": "Lüftungsstufe geändert",
+        "es": "Nivel de ventilación cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The unit switched to another ventilation level.",
+        "fr": "La VMC est passée à un autre niveau de ventilation.",
+        "de": "Die Lüftung hat auf eine andere Stufe gewechselt.",
+        "es": "La ventilación cambió a otro nivel."
+      },
+      "fields": [
+        {
+          "key": "level",
+          "type": "multi_select",
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          },
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Arrêt",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "humidity_protection",
+              "label": {
+                "en": "Humidity protection",
+                "fr": "Protection contre l'humidité",
+                "de": "Feuchteschutz",
+                "es": "Protección contra la humedad"
+              }
+            },
+            {
+              "value": "reduced",
+              "label": {
+                "en": "Reduced",
+                "fr": "Réduite",
+                "de": "Reduziert",
+                "es": "Reducida"
+              }
+            },
+            {
+              "value": "nominal",
+              "label": {
+                "en": "Nominal",
+                "fr": "Nominale",
+                "de": "Nennlüftung",
+                "es": "Nominal"
+              }
+            },
+            {
+              "value": "intensive",
+              "label": {
+                "en": "Intensive",
+                "fr": "Intensive",
+                "de": "Intensiv",
+                "es": "Intensiva"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          }
+        },
+        {
+          "key": "previous_level",
+          "type": "string",
+          "label": {
+            "en": "Previous level",
+            "fr": "Niveau précédent",
+            "de": "Vorherige Stufe",
+            "es": "Nivel anterior"
+          }
+        }
+      ]
+    },
+    {
+      "key": "fault_detected",
+      "label": {
+        "en": "Fault detected",
+        "fr": "Défaut détecté",
+        "de": "Störung erkannt",
+        "es": "Avería detectada"
+      },
+      "description": {
+        "en": "The unit reports a new fault.",
+        "fr": "La VMC signale un nouveau défaut.",
+        "de": "Die Lüftung meldet eine neue Störung.",
+        "es": "La ventilación notifica una nueva avería."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
+        }
+      ],
+      "variables": [
         {
-          "key": "target",
+          "key": "fault_code",
+          "type": "number",
+          "label": {
+            "en": "Fault code",
+            "fr": "Code du défaut",
+            "de": "Fehlercode",
+            "es": "Código de avería"
+          }
+        }
+      ]
+    },
+    {
+      "key": "filter_due",
+      "label": {
+        "en": "Filter change due",
+        "fr": "Changement de filtre à prévoir",
+        "de": "Filterwechsel fällig",
+        "es": "Cambio de filtro próximo"
+      },
+      "description": {
+        "en": "A filter has 14 days or less before it must be changed.",
+        "fr": "Un filtre a 14 jours ou moins avant son remplacement.",
+        "de": "Ein Filter muss in 14 Tagen oder weniger gewechselt werden.",
+        "es": "A un filtro le quedan 14 días o menos para cambiarlo."
+      },
+      "fields": [
+        {
+          "key": "filter",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Filter",
+            "fr": "Filtre",
+            "de": "Filter",
+            "es": "Filtro"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "device",
+              "label": {
+                "en": "Unit filter",
+                "fr": "Filtre de l'appareil",
+                "de": "Gerätefilter",
+                "es": "Filtro de la unidad"
+              }
+            },
+            {
+              "value": "outdoor",
+              "label": {
+                "en": "Outdoor air filter",
+                "fr": "Filtre air extérieur",
+                "de": "Außenluftfilter",
+                "es": "Filtro de aire exterior"
+              }
+            },
+            {
+              "value": "room",
+              "label": {
+                "en": "Room air filter",
+                "fr": "Filtre air de la pièce",
+                "de": "Raumluftfilter",
+                "es": "Filtro de aire de la habitación"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "filter",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Filter",
+            "fr": "Filtre",
+            "de": "Filter",
+            "es": "Filtro"
+          }
+        },
+        {
+          "key": "days_left",
+          "type": "number",
+          "label": {
+            "en": "Days left",
+            "fr": "Jours restants",
+            "de": "Verbleibende Tage",
+            "es": "Días restantes"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_ventilation_level",
+      "label": {
+        "en": "Set the ventilation level",
+        "fr": "Régler le niveau de ventilation",
+        "de": "Lüftungsstufe einstellen",
+        "es": "Ajustar el nivel de ventilación"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Switch the unit to the chosen ventilation level.",
+        "fr": "Place la VMC sur le niveau de ventilation choisi.",
+        "de": "Stellt die Lüftung auf die gewählte Stufe.",
+        "es": "Pone la ventilación en el nivel elegido."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
+          "key": "level",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Level",
+            "fr": "Niveau",
+            "de": "Stufe",
+            "es": "Nivel"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Arrêt",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "humidity_protection",
+              "label": {
+                "en": "Humidity protection",
+                "fr": "Protection contre l'humidité",
+                "de": "Feuchteschutz",
+                "es": "Protección contra la humedad"
+              }
+            },
+            {
+              "value": "reduced",
+              "label": {
+                "en": "Reduced",
+                "fr": "Réduite",
+                "de": "Reduziert",
+                "es": "Reducida"
+              }
+            },
+            {
+              "value": "nominal",
+              "label": {
+                "en": "Nominal",
+                "fr": "Nominale",
+                "de": "Nennlüftung",
+                "es": "Nominal"
+              }
+            },
+            {
+              "value": "intensive",
+              "label": {
+                "en": "Intensive",
+                "fr": "Intensive",
+                "de": "Intensiv",
+                "es": "Intensiva"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Level set",
+            "fr": "Niveau appliqué",
+            "de": "Eingestellte Stufe",
+            "es": "Nivel aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_boost",
+      "label": {
+        "en": "Boost ventilation",
+        "fr": "Ventilation intensive",
+        "de": "Stoßlüftung",
+        "es": "Ventilación de refuerzo"
+      },
+      "description": {
+        "en": "Start or stop the boost ventilation.",
+        "fr": "Démarre ou arrête la ventilation intensive.",
+        "de": "Startet oder beendet die Stoßlüftung.",
+        "es": "Inicia o detiene la ventilación de refuerzo."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "enabled",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Boost on",
+            "fr": "Intensif activé",
+            "de": "Stoßlüftung ein",
+            "es": "Refuerzo activado"
+          },
+          "default": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "boost",
+          "type": "boolean",
+          "label": {
+            "en": "Boost on",
+            "fr": "Intensif activé",
+            "de": "Stoßlüftung ein",
+            "es": "Refuerzo activado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh the unit data",
+        "fr": "Rafraîchir les données de la VMC",
+        "de": "Gerätedaten aktualisieren",
+        "es": "Actualizar los datos de la unidad"
+      },
+      "description": {
+        "en": "Read the unit now and return its level, temperature and fault.",
+        "fr": "Lit la VMC maintenant : niveau, température et défaut.",
+        "de": "Liest das Gerät jetzt: Stufe, Temperatur und Störung.",
+        "es": "Lee la unidad ahora: nivel, temperatura y avería."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Current level",
+            "fr": "Niveau actuel",
+            "de": "Aktuelle Stufe",
+            "es": "Nivel actual"
+          }
+        },
+        {
+          "key": "room_temperature",
+          "type": "number",
+          "label": {
+            "en": "Room temperature",
+            "fr": "Température de la pièce",
+            "de": "Raumtemperatur",
+            "es": "Temperatura de la habitación"
+          }
+        },
+        {
+          "key": "fault",
+          "type": "boolean",
+          "label": {
+            "en": "Fault present",
+            "fr": "Défaut présent",
+            "de": "Störung vorhanden",
+            "es": "Avería presente"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "ventilation_status",
+      "label": {
+        "en": "Ventilation",
+        "fr": "Ventilation",
+        "de": "Lüftung",
+        "es": "Ventilación"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Temperatures, level, filters, fault and level shortcuts.",
+        "fr": "Températures, niveau, filtres, défaut et raccourcis de niveau.",
+        "de": "Temperaturen, Stufe, Filter, Störung und Stufen-Schnellwahl.",
+        "es": "Temperaturas, nivel, filtros, avería y atajos de nivel."
+      },
+      "icon": "wind",
       "action_timeout_seconds": 15
     }
   ]
